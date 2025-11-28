@@ -1,0 +1,141 @@
+
+@startuml
+' UML class diagram for a Dating App (simplified)
+skinparam classAttributeIconSize 0
+
+class User {
+  +user_id: UUID
+  +email: string
+  +password_hash: string
+  +created_at: datetime
+  +last_login: datetime
+  +is_active: bool
+  +verify_email(): bool
+  +update_profile(p: Profile): void
+}
+
+class Profile {
+  +profile_id: UUID
+  +display_name: string
+  +birthdate: date
+  +gender: Gender
+  +bio: string
+  +photos: List<Photo>
+  +location: Location
+  +preferences: Preferences
+  +complete_percentage(): int
+}
+
+class Photo {
+  +photo_id: UUID
+  +url: string
+  +order: int
+  +upload(): void
+  +delete(): void
+}
+
+class Location {
+  +lat: float
+  +lon: float
+  +city: string
+  +country: string
+}
+
+class Preferences {
+  +gender_preference: List<Gender>
+  +age_min: int
+  +age_max: int
+  +max_distance_km: int
+  +interests: List<string>
+}
+
+class Swipe {
+  +swipe_id: UUID
+  +from_user: User
+  +to_user: User
+  +direction: {like, pass}
+  +timestamp: datetime
+}
+
+class Match {
+  +match_id: UUID
+  +user_a: User
+  +user_b: User
+  +created_at: datetime
+  +is_active: bool
+  +unmatch(): void
+}
+
+class Conversation {
+  +conversation_id: UUID
+  +participants: List<User>
+  +created_at: datetime
+  +last_message_at: datetime
+  +send_message(m: Message): Message
+}
+
+class Message {
+  +message_id: UUID
+  +sender: User
+  +content: string
+  +sent_at: datetime
+  +edited_at: datetime
+  +is_read: bool
+}
+
+class Notification {
+  +notification_id: UUID
+  +user: User
+  +type: string
+  +payload: json
+  +sent_at: datetime
+  +read(): void
+}
+
+class Report {
+  +report_id: UUID
+  +reporter: User
+  +reported_user: User
+  +reason: string
+  +created_at: datetime
+  +resolve(): void
+}
+
+class Subscription {
+  +sub_id: UUID
+  +user: User
+  +tier: string
+  +started_at: datetime
+  +expires_at: datetime
+  +is_active(): bool
+}
+
+class RecommendationEngine {
+  +compute_matches(user: User): List<User>
+  +score(a: User, b: User): float
+}
+
+class Payment {
+  +payment_id: UUID
+  +user: User
+  +amount: float
+  +currency: string
+  +status: string
+  +charge(): bool
+}
+
+User "1" -- "1" Profile
+User "1" o-- "*" Photo
+User "1" -- "*" Swipe : initiates
+Swipe --> User : to_user
+User "*" -- "*" Match
+Match "1" -- "*" Conversation
+Conversation "1" -- "*" Message
+User "1" -- "*" Notification
+User "1" -- "*" Report
+User "1" -- "0..1" Subscription
+RecommendationEngine ..> User : uses
+RecommendationEngine ..> Profile : uses
+Payment --> User
+
+@enduml
